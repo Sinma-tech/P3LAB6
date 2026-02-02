@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConfirmarCita.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">ConfirmarCita.java</span></div><h1>ConfirmarCita.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class ConfirmarCita extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+
+<span class="nc" id="L13">    private final DateTimeFormatter fmtFecha = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+
+    // UI
+    private JLabel lblTituloEstado;
+    private JLabel lblPaciente, lblFecha, lblHora, lblMotivo, lblEstado, lblCodigo;
+    private JLabel lblMensaje;
+
+    private JButton btnCancelar, btnReprogramar, btnHistorial, btnNotificaciones, btnVolver;
+
+    private String codigoCita;
+    private DataStore.Cita cita;
+
+    public static void main(String[] args) {
+<span class="nc" id="L26">        EventQueue.invokeLater(() -&gt; {</span>
+            try {
+                // Prueba: cambia por un código real creado desde AgendarCita
+<span class="nc" id="L29">                ConfirmarCita frame = new ConfirmarCita(&quot;#CITA-2026-00101&quot;);</span>
+<span class="nc" id="L30">                frame.setVisible(true);</span>
+<span class="nc" id="L31">            } catch (Exception e) {</span>
+<span class="nc" id="L32">                e.printStackTrace();</span>
+<span class="nc" id="L33">            }</span>
+<span class="nc" id="L34">        });</span>
+<span class="nc" id="L35">    }</span>
+
+<span class="nc" id="L37">    public ConfirmarCita(String codigo) {</span>
+<span class="nc" id="L38">        this.codigoCita = codigo;</span>
+
+<span class="nc" id="L40">        setTitle(&quot;Confirmación de Cita (HU-03)&quot;);</span>
+<span class="nc" id="L41">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L42">        setBounds(100, 100, 720, 560);</span>
+<span class="nc" id="L43">        setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L45">        contentPane = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L46">        contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L47">        setContentPane(contentPane);</span>
+
+        // ======================
+        // TÍTULO
+        // ======================
+<span class="nc" id="L52">        JPanel pnlTitulo = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L53">        pnlTitulo.setBackground(new Color(46, 204, 113));</span>
+<span class="nc" id="L54">        JLabel lblTitulo = new JLabel(&quot;CONFIRMACIÓN DE CITA (HU-03)&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L55">        lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L56">        lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L57">        lblTitulo.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L58">        pnlTitulo.add(lblTitulo, BorderLayout.CENTER);</span>
+<span class="nc" id="L59">        contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+        // ======================
+        // CENTRAL
+        // ======================
+<span class="nc" id="L64">        JPanel pnlCentral = new JPanel();</span>
+<span class="nc" id="L65">        pnlCentral.setLayout(new BoxLayout(pnlCentral, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L66">        pnlCentral.setBorder(new EmptyBorder(15, 25, 15, 25));</span>
+
+<span class="nc" id="L68">        lblTituloEstado = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L69">        lblTituloEstado.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 20));</span>
+<span class="nc" id="L70">        lblTituloEstado.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L71">        pnlCentral.add(lblTituloEstado);</span>
+<span class="nc" id="L72">        pnlCentral.add(Box.createVerticalStrut(15));</span>
+
+<span class="nc" id="L74">        JPanel pnlDetalles = new JPanel();</span>
+<span class="nc" id="L75">        pnlDetalles.setLayout(new BoxLayout(pnlDetalles, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L76">        pnlDetalles.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L77">                BorderFactory.createLineBorder(new Color(46, 204, 113), 2),</span>
+<span class="nc" id="L78">                BorderFactory.createEmptyBorder(15, 15, 15, 15)));</span>
+
+<span class="nc" id="L80">        JLabel lblSub = new JLabel(&quot;DETALLES DE LA CITA:&quot;);</span>
+<span class="nc" id="L81">        lblSub.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L82">        pnlDetalles.add(lblSub);</span>
+<span class="nc" id="L83">        pnlDetalles.add(Box.createVerticalStrut(12));</span>
+
+<span class="nc" id="L85">        lblPaciente = new JLabel();</span>
+<span class="nc" id="L86">        lblFecha = new JLabel();</span>
+<span class="nc" id="L87">        lblHora = new JLabel();</span>
+<span class="nc" id="L88">        lblMotivo = new JLabel();</span>
+<span class="nc" id="L89">        lblEstado = new JLabel();</span>
+<span class="nc" id="L90">        lblCodigo = new JLabel();</span>
+
+<span class="nc" id="L92">        pnlDetalles.add(lblPaciente);</span>
+<span class="nc" id="L93">        pnlDetalles.add(lblFecha);</span>
+<span class="nc" id="L94">        pnlDetalles.add(lblHora);</span>
+<span class="nc" id="L95">        pnlDetalles.add(lblMotivo);</span>
+<span class="nc" id="L96">        pnlDetalles.add(lblEstado);</span>
+<span class="nc" id="L97">        pnlDetalles.add(Box.createVerticalStrut(10));</span>
+<span class="nc" id="L98">        pnlDetalles.add(lblCodigo);</span>
+
+<span class="nc" id="L100">        pnlCentral.add(pnlDetalles);</span>
+<span class="nc" id="L101">        pnlCentral.add(Box.createVerticalStrut(12));</span>
+
+        // Mensaje tipo alerta
+<span class="nc" id="L104">        lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L105">        lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L106">        lblMensaje.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L107">        pnlCentral.add(lblMensaje);</span>
+
+<span class="nc" id="L109">        contentPane.add(new JScrollPane(pnlCentral), BorderLayout.CENTER);</span>
+
+        // ======================
+        // BOTONES (conexión entre HU)
+        // ======================
+<span class="nc" id="L114">        JPanel pnlBotones = new JPanel(new GridLayout(2, 3, 10, 10));</span>
+<span class="nc" id="L115">        pnlBotones.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+
+<span class="nc" id="L117">        btnCancelar = new JButton(&quot;HU-04 Cancelar&quot;);</span>
+<span class="nc" id="L118">        btnReprogramar = new JButton(&quot;HU-05 Reprogramar&quot;);</span>
+<span class="nc" id="L119">        btnHistorial = new JButton(&quot;HU-09 Historial&quot;);</span>
+<span class="nc" id="L120">        btnNotificaciones = new JButton(&quot;HU-08 Notificaciones&quot;);</span>
+<span class="nc" id="L121">        btnVolver = new JButton(&quot;Volver al Menú&quot;);</span>
+
+<span class="nc" id="L123">        pnlBotones.add(btnCancelar);</span>
+<span class="nc" id="L124">        pnlBotones.add(btnReprogramar);</span>
+<span class="nc" id="L125">        pnlBotones.add(btnHistorial);</span>
+<span class="nc" id="L126">        pnlBotones.add(btnNotificaciones);</span>
+<span class="nc" id="L127">        pnlBotones.add(btnVolver);</span>
+
+<span class="nc" id="L129">        contentPane.add(pnlBotones, BorderLayout.SOUTH);</span>
+
+        // Eventos
+<span class="nc" id="L132">        btnCancelar.addActionListener(e -&gt; abrirCancelar());</span>
+<span class="nc" id="L133">        btnReprogramar.addActionListener(e -&gt; abrirReprogramar());</span>
+<span class="nc" id="L134">        btnHistorial.addActionListener(e -&gt; new HistorialCitas().setVisible(true));</span>
+<span class="nc" id="L135">        btnNotificaciones.addActionListener(e -&gt; new Notificaciones().setVisible(true));</span>
+<span class="nc" id="L136">        btnVolver.addActionListener(e -&gt; {</span>
+            // Si quieres volver al menú: new MenuPrincipal(Sesion.rolActual).setVisible(true);
+<span class="nc" id="L138">            dispose();</span>
+<span class="nc" id="L139">        });</span>
+
+        // Cargar datos reales
+<span class="nc" id="L142">        cargarCita();</span>
+<span class="nc" id="L143">        aplicarEstadoUI();</span>
+<span class="nc" id="L144">    }</span>
+
+    private void cargarCita() {
+<span class="nc" id="L147">        cita = DataStore.citasPorCodigo.get(codigoCita);</span>
+
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (cita == null) {</span>
+<span class="nc" id="L150">            lblTituloEstado.setText(&quot;✖ CITA NO ENCONTRADA&quot;);</span>
+<span class="nc" id="L151">            lblTituloEstado.setForeground(new Color(231, 76, 60));</span>
+
+<span class="nc" id="L153">            lblPaciente.setText(&quot;Paciente: -&quot;);</span>
+<span class="nc" id="L154">            lblFecha.setText(&quot;Fecha: -&quot;);</span>
+<span class="nc" id="L155">            lblHora.setText(&quot;Hora: -&quot;);</span>
+<span class="nc" id="L156">            lblMotivo.setText(&quot;Motivo: -&quot;);</span>
+<span class="nc" id="L157">            lblEstado.setText(&quot;Estado: -&quot;);</span>
+<span class="nc" id="L158">            lblCodigo.setText(&quot;Código: &quot; + codigoCita);</span>
+
+<span class="nc" id="L160">            lblMensaje.setText(&quot;✖ No existe una cita con ese código. Verifique e intente nuevamente.&quot;);</span>
+<span class="nc" id="L161">            lblMensaje.setForeground(new Color(231, 76, 60));</span>
+
+<span class="nc" id="L163">            btnCancelar.setEnabled(false);</span>
+<span class="nc" id="L164">            btnReprogramar.setEnabled(false);</span>
+<span class="nc" id="L165">            return;</span>
+        }
+
+<span class="nc" id="L168">        lblPaciente.setText(&quot;Paciente: &quot; + cita.paciente);</span>
+<span class="nc" id="L169">        lblFecha.setText(&quot;Fecha: &quot; + cita.fecha.format(fmtFecha));</span>
+<span class="nc" id="L170">        lblHora.setText(&quot;Hora: &quot; + cita.hora.toString());</span>
+<span class="nc bnc" id="L171" title="All 4 branches missed.">        lblMotivo.setText(&quot;Motivo: &quot; + ((cita.motivo == null || cita.motivo.isEmpty()) ? &quot;-&quot; : cita.motivo));</span>
+<span class="nc" id="L172">        lblEstado.setText(&quot;Estado: &quot; + cita.estado);</span>
+<span class="nc" id="L173">        lblCodigo.setText(&quot;Código: &quot; + cita.codigo);</span>
+
+<span class="nc" id="L175">        lblMensaje.setText(&quot;✔ Cita cargada correctamente&quot;);</span>
+<span class="nc" id="L176">        lblMensaje.setForeground(new Color(46, 204, 113));</span>
+<span class="nc" id="L177">    }</span>
+
+    private void aplicarEstadoUI() {
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (cita == null) return;</span>
+
+        // Mensaje superior según estado
+<span class="nc bnc" id="L183" title="All 2 branches missed.">        String estado = cita.estado == null ? &quot;&quot; : cita.estado.toLowerCase();</span>
+
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (estado.contains(&quot;cancel&quot;)) {</span>
+<span class="nc" id="L186">            lblTituloEstado.setText(&quot;⚠ CITA CANCELADA&quot;);</span>
+<span class="nc" id="L187">            lblTituloEstado.setForeground(new Color(231, 76, 60));</span>
+
+<span class="nc" id="L189">            lblMensaje.setText(&quot;⚠ Esta cita ya fue cancelada. No se puede reprogramar ni atender.&quot;);</span>
+<span class="nc" id="L190">            lblMensaje.setForeground(new Color(231, 76, 60));</span>
+
+<span class="nc" id="L192">            btnCancelar.setEnabled(false);</span>
+<span class="nc" id="L193">            btnReprogramar.setEnabled(false);</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">        } else if (estado.contains(&quot;atend&quot;)) {</span>
+<span class="nc" id="L195">            lblTituloEstado.setText(&quot;✔ CITA ATENDIDA&quot;);</span>
+<span class="nc" id="L196">            lblTituloEstado.setForeground(new Color(39, 174, 96));</span>
+
+<span class="nc" id="L198">            lblMensaje.setText(&quot;✔ Esta cita ya fue atendida. Se mantiene en historial.&quot;);</span>
+<span class="nc" id="L199">            lblMensaje.setForeground(new Color(39, 174, 96));</span>
+
+<span class="nc" id="L201">            btnCancelar.setEnabled(false);</span>
+<span class="nc" id="L202">            btnReprogramar.setEnabled(false);</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">        } else if (estado.contains(&quot;reprog&quot;)) {</span>
+<span class="nc" id="L204">            lblTituloEstado.setText(&quot;✔ CITA REPROGRAMADA&quot;);</span>
+<span class="nc" id="L205">            lblTituloEstado.setForeground(new Color(243, 156, 18));</span>
+
+<span class="nc" id="L207">            btnCancelar.setEnabled(true);</span>
+<span class="nc" id="L208">            btnReprogramar.setEnabled(true);</span>
+        } else {
+            // Confirmada
+<span class="nc" id="L211">            lblTituloEstado.setText(&quot;✔ CITA CONFIRMADA&quot;);</span>
+<span class="nc" id="L212">            lblTituloEstado.setForeground(new Color(46, 204, 113));</span>
+
+<span class="nc" id="L214">            btnCancelar.setEnabled(true);</span>
+<span class="nc" id="L215">            btnReprogramar.setEnabled(true);</span>
+        }
+<span class="nc" id="L217">    }</span>
+
+    private void abrirCancelar() {
+<span class="nc bnc" id="L220" title="All 2 branches missed.">        if (cita == null) return;</span>
+<span class="nc" id="L221">        new CancelarCita(cita.codigo).setVisible(true);</span>
+<span class="nc" id="L222">        dispose();</span>
+<span class="nc" id="L223">    }</span>
+
+    private void abrirReprogramar() {
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (cita == null) return;</span>
+<span class="nc" id="L227">        new ReprogramarCita(cita.codigo).setVisible(true);</span>
+<span class="nc" id="L228">        dispose();</span>
+<span class="nc" id="L229">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

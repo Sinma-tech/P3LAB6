@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CancelarCita.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">CancelarCita.java</span></div><h1>CancelarCita.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class CancelarCita extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	private JTextField txtCodigo;
+	private JPanel pnlInfoCita;
+	private JTextArea txtMotivoCancelacion;
+	private JLabel lblEstado;
+	private JLabel lblPaciente, lblFecha, lblHora, lblMotivo;
+	private JLabel lblMensaje;
+
+<span class="nc" id="L20">	private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+	private DataStore.Cita citaActual;
+
+	public static void main(String[] args) {
+<span class="nc" id="L24">		EventQueue.invokeLater(() -&gt; {</span>
+			try {
+<span class="nc" id="L26">				CancelarCita frame = new CancelarCita();</span>
+<span class="nc" id="L27">				frame.setVisible(true);</span>
+<span class="nc" id="L28">			} catch (Exception e) {</span>
+<span class="nc" id="L29">				e.printStackTrace();</span>
+<span class="nc" id="L30">			}</span>
+<span class="nc" id="L31">		});</span>
+<span class="nc" id="L32">	}</span>
+
+<span class="nc" id="L34">	public CancelarCita() {</span>
+<span class="nc" id="L35">		setTitle(&quot;Cancelar Cita Médica&quot;);</span>
+<span class="nc" id="L36">		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L37">		setBounds(100, 100, 700, 600);</span>
+<span class="nc" id="L38">		setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L40">		contentPane = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L41">		contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L42">		setContentPane(contentPane);</span>
+
+<span class="nc" id="L44">		JPanel pnlTitulo = new JPanel();</span>
+<span class="nc" id="L45">		pnlTitulo.setBackground(new Color(231, 76, 60));</span>
+<span class="nc" id="L46">		JLabel lblTitulo = new JLabel(&quot;CANCELAR CITA MÉDICA&quot;);</span>
+<span class="nc" id="L47">		lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L48">		lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L49">		pnlTitulo.add(lblTitulo);</span>
+<span class="nc" id="L50">		contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L52">		JPanel pnlCentral = new JPanel();</span>
+<span class="nc" id="L53">		pnlCentral.setLayout(new BoxLayout(pnlCentral, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L54">		pnlCentral.setBorder(new EmptyBorder(15, 20, 15, 20));</span>
+
+		// Buscar
+<span class="nc" id="L57">		JPanel pnlBuscar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));</span>
+<span class="nc" id="L58">		pnlBuscar.setBorder(BorderFactory.createTitledBorder(&quot;Buscar Cita&quot;));</span>
+<span class="nc" id="L59">		pnlBuscar.add(new JLabel(&quot;Código de Cita:&quot;));</span>
+<span class="nc" id="L60">		txtCodigo = new JTextField(20);</span>
+<span class="nc" id="L61">		pnlBuscar.add(txtCodigo);</span>
+
+<span class="nc" id="L63">		JButton btnBuscar = new JButton(&quot;🔍 Buscar&quot;);</span>
+<span class="nc" id="L64">		btnBuscar.addActionListener(e -&gt; buscar());</span>
+<span class="nc" id="L65">		pnlBuscar.add(btnBuscar);</span>
+
+<span class="nc" id="L67">		pnlCentral.add(pnlBuscar);</span>
+<span class="nc" id="L68">		pnlCentral.add(Box.createVerticalStrut(10));</span>
+
+		// Mensaje
+<span class="nc" id="L71">		lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L72">		lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L73">		pnlCentral.add(lblMensaje);</span>
+
+<span class="nc" id="L75">		pnlCentral.add(Box.createVerticalStrut(10));</span>
+
+		// Info cita
+<span class="nc" id="L78">		pnlInfoCita = new JPanel();</span>
+<span class="nc" id="L79">		pnlInfoCita.setLayout(new BoxLayout(pnlInfoCita, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L80">		pnlInfoCita.setBorder(BorderFactory.createTitledBorder(&quot;Información de la Cita&quot;));</span>
+<span class="nc" id="L81">		pnlInfoCita.setVisible(false);</span>
+
+<span class="nc" id="L83">		lblPaciente = new JLabel();</span>
+<span class="nc" id="L84">		lblFecha = new JLabel();</span>
+<span class="nc" id="L85">		lblHora = new JLabel();</span>
+<span class="nc" id="L86">		lblMotivo = new JLabel();</span>
+<span class="nc" id="L87">		lblEstado = new JLabel();</span>
+
+<span class="nc" id="L89">		pnlInfoCita.add(lblPaciente);</span>
+<span class="nc" id="L90">		pnlInfoCita.add(lblFecha);</span>
+<span class="nc" id="L91">		pnlInfoCita.add(lblHora);</span>
+<span class="nc" id="L92">		pnlInfoCita.add(lblMotivo);</span>
+<span class="nc" id="L93">		pnlInfoCita.add(lblEstado);</span>
+
+<span class="nc" id="L95">		pnlCentral.add(pnlInfoCita);</span>
+<span class="nc" id="L96">		pnlCentral.add(Box.createVerticalStrut(15));</span>
+
+		// Motivo cancelación
+<span class="nc" id="L99">		JPanel pnlMotivo = new JPanel();</span>
+<span class="nc" id="L100">		pnlMotivo.setLayout(new BoxLayout(pnlMotivo, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L101">		pnlMotivo.setBorder(BorderFactory.createTitledBorder(&quot;Motivo de Cancelación (opcional)&quot;));</span>
+
+<span class="nc" id="L103">		txtMotivoCancelacion = new JTextArea(3, 40);</span>
+<span class="nc" id="L104">		txtMotivoCancelacion.setLineWrap(true);</span>
+<span class="nc" id="L105">		txtMotivoCancelacion.setWrapStyleWord(true);</span>
+
+<span class="nc" id="L107">		pnlMotivo.add(new JScrollPane(txtMotivoCancelacion));</span>
+<span class="nc" id="L108">		pnlCentral.add(pnlMotivo);</span>
+
+<span class="nc" id="L110">		contentPane.add(new JScrollPane(pnlCentral), BorderLayout.CENTER);</span>
+
+		// Botones
+<span class="nc" id="L113">		JPanel pnlBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));</span>
+<span class="nc" id="L114">		JButton btnCerrar = new JButton(&quot;Cerrar&quot;);</span>
+<span class="nc" id="L115">		JButton btnCancelar = new JButton(&quot;Sí, Cancelar Cita&quot;);</span>
+
+<span class="nc" id="L117">		btnCerrar.addActionListener(e -&gt; dispose());</span>
+<span class="nc" id="L118">		btnCancelar.setBackground(new Color(231, 76, 60));</span>
+<span class="nc" id="L119">		btnCancelar.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L121">		btnCancelar.addActionListener(e -&gt; cancelar());</span>
+
+<span class="nc" id="L123">		pnlBotones.add(btnCerrar);</span>
+<span class="nc" id="L124">		pnlBotones.add(btnCancelar);</span>
+<span class="nc" id="L125">		contentPane.add(pnlBotones, BorderLayout.SOUTH);</span>
+<span class="nc" id="L126">	}</span>
+
+	private void buscar() {
+<span class="nc" id="L129">		lblMensaje.setText(&quot; &quot;);</span>
+<span class="nc" id="L130">		String codigo = txtCodigo.getText().trim();</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">		if (codigo.isEmpty()) {</span>
+<span class="nc" id="L132">			lblMensaje.setText(&quot;✖ Ingrese el código de la cita&quot;);</span>
+<span class="nc" id="L133">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L134">			return;</span>
+		}
+
+<span class="nc" id="L137">		citaActual = DataStore.citasPorCodigo.get(codigo);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">		if (citaActual == null) {</span>
+<span class="nc" id="L139">			pnlInfoCita.setVisible(false);</span>
+<span class="nc" id="L140">			lblMensaje.setText(&quot;✖ No se encontró una cita con ese código&quot;);</span>
+<span class="nc" id="L141">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L142">			revalidate();</span>
+<span class="nc" id="L143">			repaint();</span>
+<span class="nc" id="L144">			return;</span>
+		}
+
+<span class="nc" id="L147">		lblPaciente.setText(&quot;Paciente: &quot; + citaActual.paciente);</span>
+<span class="nc" id="L148">		lblFecha.setText(&quot;Fecha: &quot; + citaActual.fecha.format(fmt));</span>
+<span class="nc" id="L149">		lblHora.setText(&quot;Hora: &quot; + citaActual.hora.toString());</span>
+<span class="nc bnc" id="L150" title="All 4 branches missed.">		lblMotivo.setText(&quot;Motivo: &quot; + (citaActual.motivo == null || citaActual.motivo.isEmpty() ? &quot;-&quot; : citaActual.motivo));</span>
+<span class="nc" id="L151">		lblEstado.setText(&quot;Estado: &quot; + citaActual.estado);</span>
+
+<span class="nc" id="L153">		pnlInfoCita.setVisible(true);</span>
+<span class="nc" id="L154">		revalidate();</span>
+<span class="nc" id="L155">		repaint();</span>
+<span class="nc" id="L156">	}</span>
+
+	private void cancelar() {
+<span class="nc bnc" id="L159" title="All 2 branches missed.">		if (citaActual == null) {</span>
+<span class="nc" id="L160">			lblMensaje.setText(&quot;✖ Primero busque una cita&quot;);</span>
+<span class="nc" id="L161">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L162">			return;</span>
+		}
+
+<span class="nc" id="L165">		int r = JOptionPane.showConfirmDialog(</span>
+				this,
+				&quot;¿Está completamente seguro de cancelar esta cita?&quot;,
+				&quot;Confirmar Cancelación&quot;,
+				JOptionPane.YES_NO_OPTION
+		);
+
+<span class="nc bnc" id="L172" title="All 2 branches missed.">		if (r != JOptionPane.YES_OPTION) return;</span>
+
+<span class="nc" id="L174">		boolean ok = CitasService.cancelar(citaActual.codigo);</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">		if (!ok) {</span>
+<span class="nc" id="L176">			lblMensaje.setText(&quot;✖ No se pudo cancelar (ya cancelada o no existe)&quot;);</span>
+<span class="nc" id="L177">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L178">			return;</span>
+		}
+
+<span class="nc" id="L181">		lblMensaje.setText(&quot;✔ Cita cancelada exitosamente. El horario está nuevamente disponible&quot;);</span>
+<span class="nc" id="L182">		lblMensaje.setForeground(new Color(46, 204, 113));</span>
+
+		// refresca datos
+<span class="nc" id="L185">		citaActual = DataStore.citasPorCodigo.get(citaActual.codigo);</span>
+<span class="nc" id="L186">		buscar();</span>
+<span class="nc" id="L187">	}</span>
+	public CancelarCita(String codigo) {
+<span class="nc" id="L189">	    this();</span>
+<span class="nc" id="L190">	    txtCodigo.setText(codigo);</span>
+<span class="nc" id="L191">	    buscar();</span>
+<span class="nc" id="L192">	}</span>
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

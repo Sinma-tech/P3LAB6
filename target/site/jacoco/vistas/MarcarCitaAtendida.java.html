@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MarcarCitaAtendida.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">MarcarCitaAtendida.java</span></div><h1>MarcarCitaAtendida.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+
+public class MarcarCitaAtendida extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTable tabla;
+    private DefaultTableModel modelo;
+    private JLabel lblMensaje;
+
+<span class="nc" id="L17">    private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+
+<span class="nc" id="L19">    public MarcarCitaAtendida() {</span>
+<span class="nc" id="L20">        setTitle(&quot;Marcar Cita Atendida (HU-10)&quot;);</span>
+<span class="nc" id="L21">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L22">        setBounds(100, 100, 950, 540);</span>
+<span class="nc" id="L23">        setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L25">        contentPane = new JPanel(new BorderLayout(10,10));</span>
+<span class="nc" id="L26">        contentPane.setBorder(new EmptyBorder(10,10,10,10));</span>
+<span class="nc" id="L27">        setContentPane(contentPane);</span>
+
+<span class="nc" id="L29">        JPanel pnlTitulo = new JPanel();</span>
+<span class="nc" id="L30">        pnlTitulo.setBackground(new Color(39, 174, 96));</span>
+<span class="nc" id="L31">        JLabel lblTitulo = new JLabel(&quot;MARCAR CITA COMO ATENDIDA (HU-10)&quot;);</span>
+<span class="nc" id="L32">        lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L33">        lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L34">        pnlTitulo.add(lblTitulo);</span>
+<span class="nc" id="L35">        contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L37">        modelo = new DefaultTableModel(new String[]{&quot;Código&quot;,&quot;Paciente&quot;,&quot;Fecha&quot;,&quot;Hora&quot;,&quot;Motivo&quot;,&quot;Estado&quot;}, 0){</span>
+<span class="nc" id="L38">            @Override public boolean isCellEditable(int r, int c){ return false; }</span>
+        };
+<span class="nc" id="L40">        tabla = new JTable(modelo);</span>
+<span class="nc" id="L41">        contentPane.add(new JScrollPane(tabla), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L43">        JPanel pnlInf = new JPanel(new BorderLayout(10,10));</span>
+<span class="nc" id="L44">        JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.CENTER));</span>
+
+<span class="nc" id="L46">        JButton btnAtendida = new JButton(&quot;Marcar como Atendida&quot;);</span>
+<span class="nc" id="L47">        JButton btnRefrescar = new JButton(&quot;Refrescar&quot;);</span>
+
+<span class="nc" id="L49">        pnlBtns.add(btnAtendida);</span>
+<span class="nc" id="L50">        pnlBtns.add(btnRefrescar);</span>
+
+<span class="nc" id="L52">        lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L53">        lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+
+<span class="nc" id="L55">        btnRefrescar.addActionListener(e -&gt; cargar());</span>
+
+<span class="nc" id="L57">        btnAtendida.addActionListener(e -&gt; {</span>
+<span class="nc" id="L58">            int row = tabla.getSelectedRow();</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            if (row &lt; 0) {</span>
+<span class="nc" id="L60">                lblMensaje.setText(&quot;✖ Seleccione una cita de la tabla&quot;);</span>
+<span class="nc" id="L61">                lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L62">                return;</span>
+            }
+<span class="nc" id="L64">            String codigo = (String) modelo.getValueAt(row, 0);</span>
+<span class="nc" id="L65">            boolean ok = CitasService.marcarAtendida(codigo);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            if (!ok) {</span>
+<span class="nc" id="L67">                lblMensaje.setText(&quot;✖ No se pudo marcar atendida (cancelada o no existe)&quot;);</span>
+<span class="nc" id="L68">                lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L69">                return;</span>
+            }
+<span class="nc" id="L71">            lblMensaje.setText(&quot;✔ Cita marcada como Atendida&quot;);</span>
+<span class="nc" id="L72">            lblMensaje.setForeground(new Color(39, 174, 96));</span>
+<span class="nc" id="L73">            cargar();</span>
+<span class="nc" id="L74">        });</span>
+
+<span class="nc" id="L76">        pnlInf.add(pnlBtns, BorderLayout.NORTH);</span>
+<span class="nc" id="L77">        pnlInf.add(lblMensaje, BorderLayout.CENTER);</span>
+<span class="nc" id="L78">        contentPane.add(pnlInf, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L80">        cargar();</span>
+<span class="nc" id="L81">    }</span>
+
+    private void cargar() {
+<span class="nc" id="L84">        modelo.setRowCount(0);</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        for (DataStore.Cita c : DataStore.obtenerTodasLasCitas()) {</span>
+            // Personal normalmente trabaja con Confirmadas/Reprogramadas
+<span class="nc bnc" id="L87" title="All 2 branches missed.">            if (&quot;Cancelada&quot;.equalsIgnoreCase(c.estado)) continue;</span>
+<span class="nc" id="L88">            modelo.addRow(new Object[]{</span>
+<span class="nc" id="L89">                    c.codigo, c.paciente, c.fecha.format(fmt), c.hora.toString(),</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">                    (c.motivo == null || c.motivo.isEmpty()) ? &quot;-&quot; : c.motivo,</span>
+                    c.estado
+            });
+<span class="nc" id="L93">        }</span>
+<span class="nc" id="L94">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

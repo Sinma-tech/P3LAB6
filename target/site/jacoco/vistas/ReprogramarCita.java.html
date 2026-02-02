@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReprogramarCita.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">ReprogramarCita.java</span></div><h1>ReprogramarCita.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class ReprogramarCita extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	private JTextField txtCodigoCita;
+	private JFormattedTextField txtNuevaFecha;
+	private ButtonGroup grupoHoras;
+	private JRadioButton[] radios;
+	private JLabel lblMensaje;
+
+	private DataStore.Cita citaActual;
+
+<span class="nc" id="L26">	private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+
+	public static void main(String[] args) {
+<span class="nc" id="L29">		EventQueue.invokeLater(() -&gt; {</span>
+			try {
+<span class="nc" id="L31">				ReprogramarCita frame = new ReprogramarCita();</span>
+<span class="nc" id="L32">				frame.setVisible(true);</span>
+<span class="nc" id="L33">			} catch (Exception e) {</span>
+<span class="nc" id="L34">				e.printStackTrace();</span>
+<span class="nc" id="L35">			}</span>
+<span class="nc" id="L36">		});</span>
+<span class="nc" id="L37">	}</span>
+
+<span class="nc" id="L39">	public ReprogramarCita() {</span>
+<span class="nc" id="L40">		setTitle(&quot;Reprogramar Cita&quot;);</span>
+<span class="nc" id="L41">		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L42">		setBounds(100, 100, 720, 520);</span>
+<span class="nc" id="L43">		setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L45">		contentPane = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L46">		contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L47">		setContentPane(contentPane);</span>
+
+<span class="nc" id="L49">		JPanel pnlTitulo = new JPanel();</span>
+<span class="nc" id="L50">		pnlTitulo.setBackground(new Color(243, 156, 18));</span>
+<span class="nc" id="L51">		JLabel lblTitulo = new JLabel(&quot;REPROGRAMAR CITA (HU-05)&quot;);</span>
+<span class="nc" id="L52">		lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L53">		lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L54">		pnlTitulo.add(lblTitulo);</span>
+<span class="nc" id="L55">		contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L57">		JPanel pnlCentral = new JPanel();</span>
+<span class="nc" id="L58">		pnlCentral.setLayout(new BoxLayout(pnlCentral, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L59">		pnlCentral.setBorder(new EmptyBorder(15, 25, 15, 25));</span>
+
+<span class="nc" id="L61">		JPanel pnlBuscar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));</span>
+<span class="nc" id="L62">		pnlBuscar.setBorder(BorderFactory.createTitledBorder(&quot;Buscar Cita&quot;));</span>
+<span class="nc" id="L63">		pnlBuscar.add(new JLabel(&quot;Código de Cita:&quot;));</span>
+<span class="nc" id="L64">		txtCodigoCita = new JTextField(18);</span>
+<span class="nc" id="L65">		pnlBuscar.add(txtCodigoCita);</span>
+<span class="nc" id="L66">		JButton btnBuscar = new JButton(&quot;🔍 Buscar&quot;);</span>
+<span class="nc" id="L67">		pnlBuscar.add(btnBuscar);</span>
+<span class="nc" id="L68">		pnlCentral.add(pnlBuscar);</span>
+
+<span class="nc" id="L70">		lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L71">		lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L72">		pnlCentral.add(lblMensaje);</span>
+
+<span class="nc" id="L74">		pnlCentral.add(Box.createVerticalStrut(10));</span>
+
+<span class="nc" id="L76">		JPanel pnlNueva = new JPanel();</span>
+<span class="nc" id="L77">		pnlNueva.setLayout(new BoxLayout(pnlNueva, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L78">		pnlNueva.setBorder(BorderFactory.createTitledBorder(&quot;Nueva Fecha y Hora&quot;));</span>
+
+<span class="nc" id="L80">		JPanel pnlFecha = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));</span>
+<span class="nc" id="L81">		pnlFecha.add(new JLabel(&quot;Nueva Fecha:&quot;));</span>
+<span class="nc" id="L82">		txtNuevaFecha = new JFormattedTextField(new SimpleDateFormat(&quot;dd/MM/yyyy&quot;));</span>
+<span class="nc" id="L83">		txtNuevaFecha.setColumns(10);</span>
+<span class="nc" id="L84">		pnlFecha.add(txtNuevaFecha);</span>
+<span class="nc" id="L85">		pnlNueva.add(pnlFecha);</span>
+
+<span class="nc" id="L87">		txtNuevaFecha.addFocusListener(new FocusAdapter() {</span>
+			@Override
+			public void focusLost(FocusEvent e) {
+<span class="nc" id="L90">				refrescarHoras();</span>
+<span class="nc" id="L91">			}</span>
+		});
+
+<span class="nc" id="L94">		JPanel pnlHoras = new JPanel(new GridLayout(1, 4, 12, 0));</span>
+<span class="nc" id="L95">		pnlHoras.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+
+<span class="nc" id="L97">		grupoHoras = new ButtonGroup();</span>
+<span class="nc" id="L98">		radios = new JRadioButton[4];</span>
+<span class="nc" id="L99">		String[] horasTxt = {&quot;08:00&quot;, &quot;09:00&quot;, &quot;10:00&quot;, &quot;11:00&quot;};</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">		for (int i = 0; i &lt; horasTxt.length; i++) {</span>
+<span class="nc" id="L101">			JRadioButton rb = new JRadioButton(horasTxt[i]);</span>
+<span class="nc" id="L102">			rb.setHorizontalAlignment(SwingConstants.CENTER);</span>
+<span class="nc" id="L103">			rb.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 13));</span>
+<span class="nc" id="L104">			grupoHoras.add(rb);</span>
+<span class="nc" id="L105">			pnlHoras.add(rb);</span>
+<span class="nc" id="L106">			radios[i] = rb;</span>
+		}
+
+<span class="nc" id="L109">		pnlNueva.add(new JLabel(&quot;Seleccione Hora Disponible:&quot;, SwingConstants.CENTER));</span>
+<span class="nc" id="L110">		pnlNueva.add(pnlHoras);</span>
+
+<span class="nc" id="L112">		pnlCentral.add(pnlNueva);</span>
+
+<span class="nc" id="L114">		contentPane.add(new JScrollPane(pnlCentral), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L116">		JPanel pnlInferior = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));</span>
+<span class="nc" id="L117">		JButton btnGuardar = new JButton(&quot;Guardar Cambios&quot;);</span>
+<span class="nc" id="L118">		btnGuardar.setBackground(new Color(243, 156, 18));</span>
+<span class="nc" id="L119">		btnGuardar.setForeground(Color.WHITE);</span>
+<span class="nc" id="L120">		JButton btnCerrar = new JButton(&quot;Cerrar&quot;);</span>
+<span class="nc" id="L121">		pnlInferior.add(btnCerrar);</span>
+<span class="nc" id="L122">		pnlInferior.add(btnGuardar);</span>
+<span class="nc" id="L123">		contentPane.add(pnlInferior, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L125">		btnCerrar.addActionListener(e -&gt; dispose());</span>
+
+<span class="nc" id="L127">		btnBuscar.addActionListener(e -&gt; buscar());</span>
+<span class="nc" id="L128">		btnGuardar.addActionListener(e -&gt; guardar());</span>
+<span class="nc" id="L129">	}</span>
+
+	private void buscar() {
+<span class="nc" id="L132">		lblMensaje.setText(&quot; &quot;);</span>
+<span class="nc" id="L133">		String codigo = txtCodigoCita.getText().trim();</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">		if (codigo.isEmpty()) {</span>
+<span class="nc" id="L135">			lblMensaje.setText(&quot;✖ Ingrese el código de la cita&quot;);</span>
+<span class="nc" id="L136">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L137">			return;</span>
+		}
+
+<span class="nc" id="L140">		citaActual = DataStore.citasPorCodigo.get(codigo);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">		if (citaActual == null) {</span>
+<span class="nc" id="L142">			lblMensaje.setText(&quot;✖ No se encontró la cita&quot;);</span>
+<span class="nc" id="L143">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L144">			return;</span>
+		}
+
+<span class="nc" id="L147">		lblMensaje.setText(&quot;✔ Cita encontrada: &quot; + citaActual.paciente + &quot; (&quot; + citaActual.fecha + &quot; &quot; + citaActual.hora + &quot;)&quot;);</span>
+<span class="nc" id="L148">		lblMensaje.setForeground(new Color(46, 204, 113));</span>
+<span class="nc" id="L149">		refrescarHoras();</span>
+<span class="nc" id="L150">	}</span>
+
+	private void refrescarHoras() {
+<span class="nc" id="L153">		LocalDate fecha = parseFechaNueva();</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">		if (fecha == null) {</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">			for (JRadioButton rb : radios) rb.setEnabled(false);</span>
+<span class="nc" id="L156">			return;</span>
+		}
+
+<span class="nc" id="L159">		List&lt;LocalTime&gt; disponibles = CitasService.horasDisponibles(fecha);</span>
+
+<span class="nc bnc" id="L161" title="All 2 branches missed.">		for (JRadioButton rb : radios) {</span>
+<span class="nc" id="L162">			LocalTime h = LocalTime.parse(rb.getText());</span>
+<span class="nc" id="L163">			boolean ok = disponibles.contains(h);</span>
+<span class="nc" id="L164">			rb.setEnabled(ok);</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">			rb.setForeground(ok ? Color.BLACK : Color.GRAY);</span>
+<span class="nc bnc" id="L166" title="All 4 branches missed.">			if (!ok &amp;&amp; rb.isSelected()) grupoHoras.clearSelection();</span>
+		}
+<span class="nc" id="L168">	}</span>
+
+	private void guardar() {
+<span class="nc bnc" id="L171" title="All 2 branches missed.">		if (citaActual == null) {</span>
+<span class="nc" id="L172">			lblMensaje.setText(&quot;✖ Primero busque una cita&quot;);</span>
+<span class="nc" id="L173">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L174">			return;</span>
+		}
+
+<span class="nc" id="L177">		LocalDate nuevaFecha = parseFechaNueva();</span>
+<span class="nc bnc" id="L178" title="All 4 branches missed.">		if (nuevaFecha == null || grupoHoras.getSelection() == null) {</span>
+<span class="nc" id="L179">			lblMensaje.setText(&quot;✖ Seleccione nueva fecha y hora&quot;);</span>
+<span class="nc" id="L180">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L181">			return;</span>
+		}
+
+<span class="nc" id="L184">		LocalTime nuevaHora = LocalTime.parse(getHoraSeleccionada());</span>
+
+<span class="nc" id="L186">		boolean ok = CitasService.reprogramar(citaActual.codigo, nuevaFecha, nuevaHora);</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">		if (!ok) {</span>
+<span class="nc" id="L188">			lblMensaje.setText(&quot;✖ El horario seleccionado no está disponible, intente con otro&quot;);</span>
+<span class="nc" id="L189">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L190">			refrescarHoras();</span>
+<span class="nc" id="L191">			return;</span>
+		}
+
+<span class="nc" id="L194">		lblMensaje.setText(&quot;✔ Cambios guardados correctamente&quot;);</span>
+<span class="nc" id="L195">		lblMensaje.setForeground(new Color(46, 204, 113));</span>
+<span class="nc" id="L196">		refrescarHoras();</span>
+<span class="nc" id="L197">	}</span>
+
+	private LocalDate parseFechaNueva() {
+		try {
+<span class="nc" id="L201">			String t = txtNuevaFecha.getText().trim();</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">			if (t.isEmpty()) return null;</span>
+<span class="nc" id="L203">			return LocalDate.parse(t, fmt);</span>
+<span class="nc" id="L204">		} catch (Exception ex) {</span>
+<span class="nc" id="L205">			return null;</span>
+		}
+	}
+
+	private String getHoraSeleccionada() {
+<span class="nc bnc" id="L210" title="All 2 branches missed.">		for (JRadioButton rb : radios) {</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">			if (rb.isSelected()) return rb.getText();</span>
+		}
+<span class="nc" id="L213">		return null;</span>
+	}
+	public ReprogramarCita(String codigo) {
+<span class="nc" id="L216">	    this();</span>
+<span class="nc" id="L217">	    txtCodigoCita.setText(codigo);</span>
+<span class="nc" id="L218">	    buscar();</span>
+<span class="nc" id="L219">	}</span>
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

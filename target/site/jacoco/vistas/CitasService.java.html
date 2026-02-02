@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CitasService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">CitasService.java</span></div><h1>CitasService.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="nc" id="L8">public class CitasService {</span>
+
+    // HU-02 / HU-06 / HU-11: disponibilidad = horas activas - ocupadas
+    public static List&lt;LocalTime&gt; horasDisponibles(LocalDate fecha) {
+<span class="nc" id="L12">        List&lt;LocalTime&gt; disp = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L13" title="All 2 branches missed.">        for (LocalTime h : DataStore.horasActivas) {</span>
+<span class="nc bnc" id="L14" title="All 2 branches missed.">            if (!DataStore.estaOcupado(fecha, h)) disp.add(h);</span>
+<span class="nc" id="L15">        }</span>
+<span class="nc" id="L16">        return disp;</span>
+    }
+
+    public static DataStore.Cita agendar(String paciente, String tel, String email, String motivo,
+                                         LocalDate fecha, LocalTime hora) {
+
+        // Si el personal desactivó esa hora (HU-06)
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (!DataStore.horasActivas.contains(hora)) return null;</span>
+
+        // Si está ocupada (HU-11)
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (DataStore.estaOcupado(fecha, hora)) return null;</span>
+
+<span class="fc" id="L28">        String codigo = DataStore.nuevoCodigo();</span>
+<span class="fc" id="L29">        DataStore.Cita c = new DataStore.Cita(codigo, paciente, tel, email, motivo, fecha, hora, &quot;Confirmada&quot;);</span>
+<span class="fc" id="L30">        DataStore.citasPorCodigo.put(codigo, c);</span>
+<span class="fc" id="L31">        DataStore.ocupar(fecha, hora);</span>
+
+<span class="fc" id="L33">        DataStore.notificaciones.add(&quot;✓ Cita creada: &quot; + codigo + &quot; (&quot; + fecha + &quot; &quot; + hora + &quot;)&quot;);</span>
+<span class="fc" id="L34">        return c;</span>
+    }
+
+    public static boolean cancelar(String codigo) {
+<span class="nc" id="L38">        DataStore.Cita c = DataStore.citasPorCodigo.get(codigo);</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (c == null) return false;</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        if (&quot;Cancelada&quot;.equalsIgnoreCase(c.estado)) return false;</span>
+
+<span class="nc" id="L42">        DataStore.liberar(c.fecha, c.hora);</span>
+<span class="nc" id="L43">        c.estado = &quot;Cancelada&quot;;</span>
+<span class="nc" id="L44">        DataStore.notificaciones.add(&quot;✓ Cita cancelada: &quot; + codigo + &quot; (&quot; + c.fecha + &quot; &quot; + c.hora + &quot;)&quot;);</span>
+<span class="nc" id="L45">        return true;</span>
+    }
+
+    public static boolean reprogramar(String codigo, LocalDate nuevaFecha, LocalTime nuevaHora) {
+<span class="nc" id="L49">        DataStore.Cita c = DataStore.citasPorCodigo.get(codigo);</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        if (c == null) return false;</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (&quot;Cancelada&quot;.equalsIgnoreCase(c.estado)) return false;</span>
+
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (!DataStore.horasActivas.contains(nuevaHora)) return false;</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (DataStore.estaOcupado(nuevaFecha, nuevaHora)) return false;</span>
+
+<span class="nc" id="L56">        LocalDate fechaAnt = c.fecha;</span>
+<span class="nc" id="L57">        LocalTime horaAnt = c.hora;</span>
+
+<span class="nc" id="L59">        DataStore.liberar(c.fecha, c.hora);</span>
+<span class="nc" id="L60">        DataStore.ocupar(nuevaFecha, nuevaHora);</span>
+
+<span class="nc" id="L62">        c.fecha = nuevaFecha;</span>
+<span class="nc" id="L63">        c.hora = nuevaHora;</span>
+<span class="nc" id="L64">        c.estado = &quot;Reprogramada&quot;;</span>
+
+<span class="nc" id="L66">        DataStore.notificaciones.add(&quot;✓ Cita reprogramada: &quot; + codigo +</span>
+                &quot; (de &quot; + fechaAnt + &quot; &quot; + horaAnt + &quot; a &quot; + nuevaFecha + &quot; &quot; + nuevaHora + &quot;)&quot;);
+<span class="nc" id="L68">        return true;</span>
+    }
+
+    public static boolean marcarAtendida(String codigo) {
+<span class="nc" id="L72">        DataStore.Cita c = DataStore.citasPorCodigo.get(codigo);</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        if (c == null) return false;</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (&quot;Cancelada&quot;.equalsIgnoreCase(c.estado)) return false;</span>
+
+<span class="nc" id="L76">        c.estado = &quot;Atendida&quot;;</span>
+<span class="nc" id="L77">        DataStore.notificaciones.add(&quot;✓ Cita atendida: &quot; + codigo);</span>
+<span class="nc" id="L78">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

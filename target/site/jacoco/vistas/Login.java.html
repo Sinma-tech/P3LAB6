@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Login.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">Login.java</span></div><h1>Login.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class Login extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+	private JTextField txtUsuario;
+	private JPasswordField txtClave;
+	private JComboBox&lt;String&gt; cmbRol;
+	private JLabel lblMensaje;
+
+	public static void main(String[] args) {
+<span class="nc" id="L17">		EventQueue.invokeLater(() -&gt; {</span>
+			try {
+<span class="nc" id="L19">				Login frame = new Login();</span>
+<span class="nc" id="L20">				frame.setVisible(true);</span>
+<span class="nc" id="L21">			} catch (Exception e) {</span>
+<span class="nc" id="L22">				e.printStackTrace();</span>
+<span class="nc" id="L23">			}</span>
+<span class="nc" id="L24">		});</span>
+<span class="nc" id="L25">	}</span>
+
+<span class="nc" id="L27">	public Login() {</span>
+<span class="nc" id="L28">		setTitle(&quot;Login - Sistema de Citas&quot;);</span>
+<span class="nc" id="L29">		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L30">		setBounds(100, 100, 520, 420);</span>
+<span class="nc" id="L31">		setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L33">		contentPane = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L34">		contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L35">		setContentPane(contentPane);</span>
+
+<span class="nc" id="L37">		JPanel pnlTitulo = new JPanel();</span>
+<span class="nc" id="L38">		pnlTitulo.setBackground(new Color(41, 128, 185));</span>
+<span class="nc" id="L39">		JLabel lblTitulo = new JLabel(&quot;SISTEMA DE GESTIÓN DE CITAS EN LÍNEA&quot;);</span>
+<span class="nc" id="L40">		lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L41">		lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L42">		pnlTitulo.add(lblTitulo);</span>
+<span class="nc" id="L43">		contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L45">		JPanel pnlCentro = new JPanel();</span>
+<span class="nc" id="L46">		pnlCentro.setBorder(new EmptyBorder(25, 40, 25, 40));</span>
+<span class="nc" id="L47">		pnlCentro.setLayout(new BoxLayout(pnlCentro, BoxLayout.Y_AXIS));</span>
+
+<span class="nc" id="L49">		JLabel lblSub = new JLabel(&quot;INICIAR SESIÓN&quot;);</span>
+<span class="nc" id="L50">		lblSub.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 15));</span>
+<span class="nc" id="L51">		lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+
+<span class="nc" id="L53">		pnlCentro.add(lblSub);</span>
+<span class="nc" id="L54">		pnlCentro.add(Box.createVerticalStrut(20));</span>
+
+<span class="nc" id="L56">		JPanel pnlForm = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L57">		GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L58">		gbc.insets = new Insets(10, 10, 10, 10);</span>
+<span class="nc" id="L59">		gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+
+<span class="nc" id="L61">		gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;</span>
+<span class="nc" id="L62">		pnlForm.add(new JLabel(&quot;Usuario:&quot;), gbc);</span>
+
+<span class="nc" id="L64">		txtUsuario = new JTextField();</span>
+<span class="nc" id="L65">		gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1;</span>
+<span class="nc" id="L66">		pnlForm.add(txtUsuario, gbc);</span>
+
+<span class="nc" id="L68">		gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;</span>
+<span class="nc" id="L69">		pnlForm.add(new JLabel(&quot;Contraseña:&quot;), gbc);</span>
+
+<span class="nc" id="L71">		txtClave = new JPasswordField();</span>
+<span class="nc" id="L72">		gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 1;</span>
+<span class="nc" id="L73">		pnlForm.add(txtClave, gbc);</span>
+
+<span class="nc" id="L75">		gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;</span>
+<span class="nc" id="L76">		pnlForm.add(new JLabel(&quot;Rol:&quot;), gbc);</span>
+
+<span class="nc" id="L78">		cmbRol = new JComboBox&lt;&gt;(new String[] { &quot;Administrador&quot;, &quot;Personal&quot;, &quot;Usuario&quot; });</span>
+<span class="nc" id="L79">		gbc.gridx = 1; gbc.gridy = 2; gbc.weightx = 1;</span>
+<span class="nc" id="L80">		pnlForm.add(cmbRol, gbc);</span>
+
+<span class="nc" id="L82">		pnlCentro.add(pnlForm);</span>
+<span class="nc" id="L83">		pnlCentro.add(Box.createVerticalStrut(15));</span>
+
+<span class="nc" id="L85">		lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L86">		lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L87">		lblMensaje.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L88">		pnlCentro.add(lblMensaje);</span>
+
+<span class="nc" id="L90">		pnlCentro.add(Box.createVerticalStrut(10));</span>
+
+<span class="nc" id="L92">		JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));</span>
+<span class="nc" id="L93">		JButton btnSalir = new JButton(&quot;Salir&quot;);</span>
+<span class="nc" id="L94">		JButton btnIngresar = new JButton(&quot;Ingresar&quot;);</span>
+
+<span class="nc" id="L96">		btnIngresar.setBackground(new Color(46, 204, 113));</span>
+<span class="nc" id="L97">		btnIngresar.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L99">		pnlBtns.add(btnSalir);</span>
+<span class="nc" id="L100">		pnlBtns.add(btnIngresar);</span>
+
+<span class="nc" id="L102">		pnlCentro.add(pnlBtns);</span>
+<span class="nc" id="L103">		contentPane.add(pnlCentro, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L105">		btnSalir.addActionListener(e -&gt; System.exit(0));</span>
+
+<span class="nc" id="L107">		btnIngresar.addActionListener(e -&gt; {</span>
+<span class="nc" id="L108">			String usuario = txtUsuario.getText().trim();</span>
+<span class="nc" id="L109">			String rol = (String) cmbRol.getSelectedItem();</span>
+
+<span class="nc bnc" id="L111" title="All 2 branches missed.">			if (usuario.isEmpty()) {</span>
+<span class="nc" id="L112">				lblMensaje.setText(&quot;✖ Ingrese usuario&quot;);</span>
+<span class="nc" id="L113">				lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L114">				return;</span>
+			}
+
+<span class="nc" id="L117">			Sesion.usuarioActual = usuario;</span>
+<span class="nc" id="L118">			Sesion.rolActual = rol;</span>
+
+<span class="nc" id="L120">			lblMensaje.setText(&quot;✓ Acceso permitido&quot;);</span>
+<span class="nc" id="L121">			lblMensaje.setForeground(new Color(46, 204, 113));</span>
+
+<span class="nc" id="L123">			MenuPrincipal menu = new MenuPrincipal(rol);</span>
+<span class="nc" id="L124">			menu.setVisible(true);</span>
+<span class="nc" id="L125">			dispose();</span>
+<span class="nc" id="L126">		});</span>
+<span class="nc" id="L127">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

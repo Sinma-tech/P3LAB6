@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AgendarCita.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">AgendarCita.java</span></div><h1>AgendarCita.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class AgendarCita extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	private JTextField txtNombre, txtTelefono, txtEmail;
+	private JTextArea txtMotivo;
+	private JFormattedTextField txtFecha;
+
+	private ButtonGroup grupoHorarios;
+	private JRadioButton[] radios;
+	private JLabel lblMensaje;
+
+<span class="nc" id="L25">	private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+
+	public static void main(String[] args) {
+<span class="nc" id="L28">		EventQueue.invokeLater(() -&gt; {</span>
+			try {
+<span class="nc" id="L30">				AgendarCita frame = new AgendarCita();</span>
+<span class="nc" id="L31">				frame.setVisible(true);</span>
+<span class="nc" id="L32">			} catch (Exception e) {</span>
+<span class="nc" id="L33">				e.printStackTrace();</span>
+<span class="nc" id="L34">			}</span>
+<span class="nc" id="L35">		});</span>
+<span class="nc" id="L36">	}</span>
+
+<span class="nc" id="L38">	public AgendarCita() {</span>
+<span class="nc" id="L39">		setTitle(&quot;Sistema de Gestión de Citas en Línea&quot;);</span>
+<span class="nc" id="L40">		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L41">		setBounds(100, 100, 780, 560);</span>
+<span class="nc" id="L42">		setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L44">		contentPane = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L45">		contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L46">		setContentPane(contentPane);</span>
+
+<span class="nc" id="L48">		JPanel pnlTitulo = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L49">		pnlTitulo.setBackground(new Color(41, 128, 185));</span>
+<span class="nc" id="L50">		JLabel lblTitulo = new JLabel(&quot;Sistema de Gestión de Citas en Línea&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L51">		lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L52">		lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L53">		lblTitulo.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L54">		pnlTitulo.add(lblTitulo, BorderLayout.CENTER);</span>
+<span class="nc" id="L55">		contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L57">		JPanel pnlFormulario = new JPanel();</span>
+<span class="nc" id="L58">		pnlFormulario.setLayout(new BoxLayout(pnlFormulario, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L59">		pnlFormulario.setBorder(new EmptyBorder(15, 20, 15, 20));</span>
+
+		// Datos
+<span class="nc" id="L62">		JPanel pnlDatos = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L63">		pnlDatos.setBorder(BorderFactory.createTitledBorder(&quot;Datos de la Cita&quot;));</span>
+<span class="nc" id="L64">		GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L65">		gbc.insets = new Insets(8, 10, 8, 10);</span>
+<span class="nc" id="L66">		gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+
+<span class="nc" id="L68">		gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;</span>
+<span class="nc" id="L69">		pnlDatos.add(new JLabel(&quot;Nombre Completo:&quot;), gbc);</span>
+<span class="nc" id="L70">		txtNombre = new JTextField();</span>
+<span class="nc" id="L71">		gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1;</span>
+<span class="nc" id="L72">		pnlDatos.add(txtNombre, gbc);</span>
+
+<span class="nc" id="L74">		gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;</span>
+<span class="nc" id="L75">		pnlDatos.add(new JLabel(&quot;Teléfono:&quot;), gbc);</span>
+<span class="nc" id="L76">		txtTelefono = new JTextField();</span>
+<span class="nc" id="L77">		gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 1;</span>
+<span class="nc" id="L78">		pnlDatos.add(txtTelefono, gbc);</span>
+
+<span class="nc" id="L80">		gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;</span>
+<span class="nc" id="L81">		pnlDatos.add(new JLabel(&quot;Email:&quot;), gbc);</span>
+<span class="nc" id="L82">		txtEmail = new JTextField();</span>
+<span class="nc" id="L83">		gbc.gridx = 1; gbc.gridy = 2; gbc.weightx = 1;</span>
+<span class="nc" id="L84">		pnlDatos.add(txtEmail, gbc);</span>
+
+<span class="nc" id="L86">		gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0;</span>
+<span class="nc" id="L87">		gbc.anchor = GridBagConstraints.NORTHWEST;</span>
+<span class="nc" id="L88">		pnlDatos.add(new JLabel(&quot;Motivo de Consulta:&quot;), gbc);</span>
+
+<span class="nc" id="L90">		txtMotivo = new JTextArea(3, 20);</span>
+<span class="nc" id="L91">		txtMotivo.setLineWrap(true);</span>
+<span class="nc" id="L92">		txtMotivo.setWrapStyleWord(true);</span>
+<span class="nc" id="L93">		JScrollPane spMotivo = new JScrollPane(txtMotivo);</span>
+<span class="nc" id="L94">		spMotivo.setPreferredSize(new Dimension(200, 90));</span>
+
+<span class="nc" id="L96">		gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 1;</span>
+<span class="nc" id="L97">		gbc.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L98">		pnlDatos.add(spMotivo, gbc);</span>
+
+<span class="nc" id="L100">		pnlFormulario.add(pnlDatos);</span>
+<span class="nc" id="L101">		pnlFormulario.add(Box.createVerticalStrut(18));</span>
+
+		// Fecha
+<span class="nc" id="L104">		JPanel pnlFecha = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 5));</span>
+<span class="nc" id="L105">		JLabel lblFecha = new JLabel(&quot;Seleccione Fecha:&quot;);</span>
+<span class="nc" id="L106">		lblFecha.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 13));</span>
+<span class="nc" id="L107">		txtFecha = new JFormattedTextField(new SimpleDateFormat(&quot;dd/MM/yyyy&quot;));</span>
+<span class="nc" id="L108">		txtFecha.setColumns(12);</span>
+<span class="nc" id="L109">		pnlFecha.add(lblFecha);</span>
+<span class="nc" id="L110">		pnlFecha.add(txtFecha);</span>
+<span class="nc" id="L111">		pnlFormulario.add(pnlFecha);</span>
+
+		// Cuando se cambie la fecha, refresca disponibilidad
+<span class="nc" id="L114">		txtFecha.addFocusListener(new FocusAdapter() {</span>
+			@Override
+			public void focusLost(FocusEvent e) {
+<span class="nc" id="L117">				refrescarHoras();</span>
+<span class="nc" id="L118">			}</span>
+		});
+
+<span class="nc" id="L121">		pnlFormulario.add(Box.createVerticalStrut(12));</span>
+
+<span class="nc" id="L123">		JLabel lblHora = new JLabel(&quot;Seleccione Hora Disponible:&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L124">		lblHora.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 13));</span>
+<span class="nc" id="L125">		lblHora.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L126">		pnlFormulario.add(lblHora);</span>
+<span class="nc" id="L127">		pnlFormulario.add(Box.createVerticalStrut(10));</span>
+
+<span class="nc" id="L129">		JPanel pnlHorarios = new JPanel(new GridLayout(1, 4, 12, 0));</span>
+<span class="nc" id="L130">		pnlHorarios.setBorder(new EmptyBorder(5, 10, 5, 10));</span>
+<span class="nc" id="L131">		pnlHorarios.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));</span>
+
+<span class="nc" id="L133">		grupoHorarios = new ButtonGroup();</span>
+<span class="nc" id="L134">		radios = new JRadioButton[4];</span>
+<span class="nc" id="L135">		String[] horasTxt = {&quot;08:00&quot;, &quot;09:00&quot;, &quot;10:00&quot;, &quot;11:00&quot;};</span>
+
+<span class="nc bnc" id="L137" title="All 2 branches missed.">		for (int i = 0; i &lt; horasTxt.length; i++) {</span>
+<span class="nc" id="L138">			JRadioButton rb = new JRadioButton(horasTxt[i]);</span>
+<span class="nc" id="L139">			rb.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 13));</span>
+<span class="nc" id="L140">			rb.setHorizontalAlignment(SwingConstants.CENTER);</span>
+<span class="nc" id="L141">			rb.setOpaque(true);</span>
+<span class="nc" id="L142">			rb.setBackground(new Color(245, 245, 245));</span>
+<span class="nc" id="L143">			rb.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));</span>
+<span class="nc" id="L144">			grupoHorarios.add(rb);</span>
+<span class="nc" id="L145">			pnlHorarios.add(rb);</span>
+<span class="nc" id="L146">			radios[i] = rb;</span>
+		}
+
+<span class="nc" id="L149">		pnlFormulario.add(pnlHorarios);</span>
+
+<span class="nc" id="L151">		JScrollPane scroll = new JScrollPane(pnlFormulario);</span>
+<span class="nc" id="L152">		scroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220)));</span>
+<span class="nc" id="L153">		contentPane.add(scroll, BorderLayout.CENTER);</span>
+
+		// Inferior fijo
+<span class="nc" id="L156">		JPanel pnlInferiorFijo = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L157">		pnlInferiorFijo.setBorder(new EmptyBorder(10, 10, 10, 10));</span>
+
+<span class="nc" id="L159">		JButton btnConfirmar = new JButton(&quot;Confirmar Cita&quot;);</span>
+<span class="nc" id="L160">		btnConfirmar.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 13));</span>
+<span class="nc" id="L161">		btnConfirmar.setBackground(new Color(46, 204, 113));</span>
+<span class="nc" id="L162">		btnConfirmar.setForeground(Color.WHITE);</span>
+<span class="nc" id="L163">		btnConfirmar.setFocusPainted(false);</span>
+
+<span class="nc" id="L165">		JPanel pnlBtn = new JPanel(new FlowLayout(FlowLayout.CENTER));</span>
+<span class="nc" id="L166">		pnlBtn.add(btnConfirmar);</span>
+<span class="nc" id="L167">		pnlInferiorFijo.add(pnlBtn, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L169">		JPanel pnlMensajes = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L170">		pnlMensajes.setBorder(BorderFactory.createTitledBorder(&quot;Mensajes del Sistema&quot;));</span>
+
+<span class="nc" id="L172">		lblMensaje = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L173">		lblMensaje.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L174">		lblMensaje.setPreferredSize(new Dimension(100, 35));</span>
+<span class="nc" id="L175">		pnlMensajes.add(lblMensaje, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L177">		pnlInferiorFijo.add(pnlMensajes, BorderLayout.CENTER);</span>
+<span class="nc" id="L178">		contentPane.add(pnlInferiorFijo, BorderLayout.SOUTH);</span>
+
+		// Confirmar (FUNCIONAL)
+<span class="nc" id="L181">		btnConfirmar.addActionListener(e -&gt; confirmar());</span>
+<span class="nc" id="L182">	}</span>
+
+	private void refrescarHoras() {
+<span class="nc" id="L185">		lblMensaje.setText(&quot; &quot;);</span>
+<span class="nc" id="L186">		LocalDate fecha = parseFecha();</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">		if (fecha == null) {</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">			for (JRadioButton rb : radios) rb.setEnabled(false);</span>
+<span class="nc" id="L189">			return;</span>
+		}
+
+		// Habilita solo disponibles (HU-01)
+<span class="nc bnc" id="L193" title="All 2 branches missed.">		for (JRadioButton rb : radios) {</span>
+<span class="nc" id="L194">			LocalTime hora = LocalTime.parse(rb.getText());</span>
+<span class="nc" id="L195">			boolean ocupado = DataStore.estaOcupado(fecha, hora);</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">			rb.setEnabled(!ocupado);</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">			rb.setForeground(ocupado ? Color.GRAY : Color.BLACK);</span>
+<span class="nc bnc" id="L198" title="All 4 branches missed.">			if (ocupado &amp;&amp; rb.isSelected()) grupoHorarios.clearSelection();</span>
+		}
+<span class="nc" id="L200">	}</span>
+
+	private void confirmar() {
+<span class="nc" id="L203">		LocalDate fecha = parseFecha();</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">		if (txtNombre.getText().trim().isEmpty() ||</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">			txtTelefono.getText().trim().isEmpty() ||</span>
+<span class="nc bnc" id="L206" title="All 4 branches missed.">			txtEmail.getText().trim().isEmpty() ||</span>
+			fecha == null ||
+<span class="nc bnc" id="L208" title="All 2 branches missed.">			grupoHorarios.getSelection() == null) {</span>
+
+<span class="nc" id="L210">			lblMensaje.setText(&quot;✖ Complete los campos y seleccione fecha/hora&quot;);</span>
+<span class="nc" id="L211">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L212">			return;</span>
+		}
+
+<span class="nc" id="L215">		String horaTxt = getHoraSeleccionada();</span>
+<span class="nc" id="L216">		LocalTime hora = LocalTime.parse(horaTxt);</span>
+
+<span class="nc" id="L218">		DataStore.Cita cita = CitasService.agendar(</span>
+<span class="nc" id="L219">				txtNombre.getText().trim(),</span>
+<span class="nc" id="L220">				txtTelefono.getText().trim(),</span>
+<span class="nc" id="L221">				txtEmail.getText().trim(),</span>
+<span class="nc" id="L222">				txtMotivo.getText().trim(),</span>
+				fecha,
+				hora
+		);
+
+<span class="nc bnc" id="L227" title="All 2 branches missed.">		if (cita == null) {</span>
+<span class="nc" id="L228">			lblMensaje.setText(&quot;✖ El horario seleccionado no está disponible, intente con otro&quot;);</span>
+<span class="nc" id="L229">			lblMensaje.setForeground(new Color(231, 76, 60));</span>
+<span class="nc" id="L230">			refrescarHoras();</span>
+<span class="nc" id="L231">			return;</span>
+		}
+
+<span class="nc" id="L234">		lblMensaje.setText(&quot;✔ Cita agendada correctamente&quot;);</span>
+<span class="nc" id="L235">		lblMensaje.setForeground(new Color(46, 204, 113));</span>
+<span class="nc" id="L236">		refrescarHoras();</span>
+
+<span class="nc" id="L238">		new ConfirmarCita(cita.codigo).setVisible(true);</span>
+<span class="nc" id="L239">		dispose();</span>
+		
+		
+<span class="nc" id="L242">	}</span>
+
+	private LocalDate parseFecha() {
+		try {
+<span class="nc" id="L246">			String t = txtFecha.getText().trim();</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">			if (t.isEmpty()) return null;</span>
+<span class="nc" id="L248">			return LocalDate.parse(t, fmt);</span>
+<span class="nc" id="L249">		} catch (Exception ex) {</span>
+<span class="nc" id="L250">			return null;</span>
+		}
+	}
+
+	private String getHoraSeleccionada() {
+<span class="nc bnc" id="L255" title="All 2 branches missed.">		for (JRadioButton rb : radios) {</span>
+<span class="nc bnc" id="L256" title="All 2 branches missed.">			if (rb.isSelected()) return rb.getText();</span>
+		}
+<span class="nc" id="L258">		return null;</span>
+	}
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

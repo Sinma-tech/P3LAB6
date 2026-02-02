@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VerDisponibilidad.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Gestión de Citas - CI/CD</a> &gt; <a href="index.source.html" class="el_package">vistas</a> &gt; <span class="el_source">VerDisponibilidad.java</span></div><h1>VerDisponibilidad.java</h1><pre class="source lang-java linenums">package vistas;
+
+import java.awt.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class VerDisponibilidad extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	private JFormattedTextField txtFechaInicio, txtFechaFin;
+	private JPanel pnlCalendario;
+	private JLabel lblActualizacion;
+
+	public static void main(String[] args) {
+<span class="nc" id="L19">		EventQueue.invokeLater(() -&gt; {</span>
+			try {
+<span class="nc" id="L21">				VerDisponibilidad frame = new VerDisponibilidad();</span>
+<span class="nc" id="L22">				frame.setVisible(true);</span>
+<span class="nc" id="L23">			} catch (Exception e) {</span>
+<span class="nc" id="L24">				e.printStackTrace();</span>
+<span class="nc" id="L25">			}</span>
+<span class="nc" id="L26">		});</span>
+<span class="nc" id="L27">	}</span>
+
+<span class="nc" id="L29">	public VerDisponibilidad() {</span>
+<span class="nc" id="L30">		setTitle(&quot;Consultar Disponibilidad de Horarios&quot;);</span>
+<span class="nc" id="L31">		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L32">		setBounds(100, 100, 800, 600);</span>
+<span class="nc" id="L33">		setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L35">		contentPane = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L36">		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));</span>
+<span class="nc" id="L37">		setContentPane(contentPane);</span>
+
+		// Título
+<span class="nc" id="L40">		JPanel pnlTitulo = new JPanel();</span>
+<span class="nc" id="L41">		pnlTitulo.setBackground(new Color(52, 152, 219));</span>
+<span class="nc" id="L42">		JLabel lblTitulo = new JLabel(&quot;CONSULTAR DISPONIBILIDAD DE HORARIOS&quot;);</span>
+<span class="nc" id="L43">		lblTitulo.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L44">		lblTitulo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L45">		pnlTitulo.add(lblTitulo);</span>
+<span class="nc" id="L46">		contentPane.add(pnlTitulo, BorderLayout.NORTH);</span>
+
+		// Panel central
+<span class="nc" id="L49">		JPanel pnlCentral = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L50">		pnlCentral.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+
+		// Filtros
+<span class="nc" id="L53">		JPanel pnlFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));</span>
+<span class="nc" id="L54">		pnlFiltros.setBorder(BorderFactory.createTitledBorder(&quot;Filtros de Búsqueda&quot;));</span>
+
+<span class="nc" id="L56">		pnlFiltros.add(new JLabel(&quot;Fecha Inicio:&quot;));</span>
+<span class="nc" id="L57">		txtFechaInicio = new JFormattedTextField(new SimpleDateFormat(&quot;dd/MM/yyyy&quot;));</span>
+<span class="nc" id="L58">		txtFechaInicio.setColumns(10);</span>
+<span class="nc" id="L59">		txtFechaInicio.setValue(new Date());</span>
+<span class="nc" id="L60">		pnlFiltros.add(txtFechaInicio);</span>
+
+<span class="nc" id="L62">		pnlFiltros.add(new JLabel(&quot;Fecha Fin:&quot;));</span>
+<span class="nc" id="L63">		txtFechaFin = new JFormattedTextField(new SimpleDateFormat(&quot;dd/MM/yyyy&quot;));</span>
+<span class="nc" id="L64">		txtFechaFin.setColumns(10);</span>
+<span class="nc" id="L65">		Calendar cal = Calendar.getInstance();</span>
+<span class="nc" id="L66">		cal.add(Calendar.DAY_OF_MONTH, 7);</span>
+<span class="nc" id="L67">		txtFechaFin.setValue(cal.getTime());</span>
+<span class="nc" id="L68">		pnlFiltros.add(txtFechaFin);</span>
+
+<span class="nc" id="L70">		JButton btnBuscar = new JButton(&quot;Buscar Disponibilidad&quot;);</span>
+<span class="nc" id="L71">		btnBuscar.setBackground(new Color(52, 152, 219));</span>
+<span class="nc" id="L72">		btnBuscar.setForeground(Color.WHITE);</span>
+<span class="nc" id="L73">		btnBuscar.addActionListener(e -&gt; actualizarDisponibilidad());</span>
+<span class="nc" id="L74">		pnlFiltros.add(btnBuscar);</span>
+
+<span class="nc" id="L76">		pnlCentral.add(pnlFiltros, BorderLayout.NORTH);</span>
+
+		// Calendario semanal
+<span class="nc" id="L79">		pnlCalendario = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L80">		pnlCalendario.setBorder(BorderFactory.createTitledBorder(&quot;Calendario Semanal&quot;));</span>
+<span class="nc" id="L81">		crearCalendarioSemanal();</span>
+<span class="nc" id="L82">		pnlCentral.add(pnlCalendario, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L84">		contentPane.add(pnlCentral, BorderLayout.CENTER);</span>
+
+		// Panel inferior
+<span class="nc" id="L87">		JPanel pnlInferior = new JPanel(new BorderLayout());</span>
+
+<span class="nc" id="L89">		JPanel pnlNavegacion = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L90">		JButton btnAnterior = new JButton(&quot;⟵ Semana Anterior&quot;);</span>
+<span class="nc" id="L91">		JButton btnSiguiente = new JButton(&quot;Semana Siguiente ⟶&quot;);</span>
+<span class="nc" id="L92">		pnlNavegacion.add(btnAnterior);</span>
+<span class="nc" id="L93">		pnlNavegacion.add(btnSiguiente);</span>
+<span class="nc" id="L94">		pnlInferior.add(pnlNavegacion, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L96">		lblActualizacion = new JLabel(&quot;🔄 Última actualización: &quot; + new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm:ss&quot;).format(new Date()));</span>
+<span class="nc" id="L97">		lblActualizacion.setHorizontalAlignment(SwingConstants.CENTER);</span>
+<span class="nc" id="L98">		pnlInferior.add(lblActualizacion, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L100">		contentPane.add(pnlInferior, BorderLayout.SOUTH);</span>
+<span class="nc" id="L101">	}</span>
+
+	private void crearCalendarioSemanal() {
+<span class="nc" id="L104">		JPanel grid = new JPanel(new GridLayout(9, 6, 5, 5));</span>
+<span class="nc" id="L105">		grid.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+
+<span class="nc" id="L107">		String[] dias = {&quot;&quot;, &quot;LUN&quot;, &quot;MAR&quot;, &quot;MIÉ&quot;, &quot;JUE&quot;, &quot;VIE&quot;};</span>
+<span class="nc" id="L108">		String[] horarios = {&quot;08:00&quot;, &quot;09:00&quot;, &quot;10:00&quot;, &quot;11:00&quot;, &quot;14:00&quot;, &quot;15:00&quot;, &quot;16:00&quot;, &quot;17:00&quot;};</span>
+
+<span class="nc bnc" id="L110" title="All 2 branches missed.">		for (String dia : dias) {</span>
+<span class="nc" id="L111">			JLabel lbl = new JLabel(dia, SwingConstants.CENTER);</span>
+<span class="nc" id="L112">			lbl.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L113">			grid.add(lbl);</span>
+		}
+
+<span class="nc" id="L116">		Random rand = new Random();</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">		for (String horario : horarios) {</span>
+<span class="nc" id="L118">			grid.add(new JLabel(horario, SwingConstants.CENTER));</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">			for (int i = 1; i &lt; dias.length; i++) {</span>
+<span class="nc" id="L120">				boolean disponible = rand.nextBoolean();</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">				JLabel lbl = new JLabel(disponible ? &quot;✓&quot; : &quot;✗&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L122">				lbl.setOpaque(true);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">				lbl.setBackground(disponible ? new Color(212, 237, 218) : new Color(248, 215, 218));</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">				lbl.setForeground(disponible ? new Color(21, 87, 36) : new Color(114, 28, 36));</span>
+<span class="nc" id="L125">				lbl.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L126">				lbl.setBorder(BorderFactory.createLineBorder(Color.GRAY));</span>
+<span class="nc" id="L127">				grid.add(lbl);</span>
+			}
+		}
+
+<span class="nc" id="L131">		JPanel pnlLeyenda = new JPanel(new FlowLayout(FlowLayout.CENTER));</span>
+<span class="nc" id="L132">		JLabel lblDisp = new JLabel(&quot;✓ Disponible&quot;);</span>
+<span class="nc" id="L133">		lblDisp.setForeground(new Color(21, 87, 36));</span>
+<span class="nc" id="L134">		JLabel lblOcup = new JLabel(&quot;✗ Ocupado&quot;);</span>
+<span class="nc" id="L135">		lblOcup.setForeground(new Color(114, 28, 36));</span>
+<span class="nc" id="L136">		pnlLeyenda.add(new JLabel(&quot;Leyenda:  &quot;));</span>
+<span class="nc" id="L137">		pnlLeyenda.add(lblDisp);</span>
+<span class="nc" id="L138">		pnlLeyenda.add(new JLabel(&quot;    &quot;));</span>
+<span class="nc" id="L139">		pnlLeyenda.add(lblOcup);</span>
+
+<span class="nc" id="L141">		pnlCalendario.removeAll();</span>
+<span class="nc" id="L142">		pnlCalendario.add(grid, BorderLayout.CENTER);</span>
+<span class="nc" id="L143">		pnlCalendario.add(pnlLeyenda, BorderLayout.SOUTH);</span>
+<span class="nc" id="L144">		pnlCalendario.revalidate();</span>
+<span class="nc" id="L145">		pnlCalendario.repaint();</span>
+<span class="nc" id="L146">	}</span>
+
+	private void actualizarDisponibilidad() {
+<span class="nc" id="L149">		crearCalendarioSemanal();</span>
+<span class="nc" id="L150">		lblActualizacion.setText(&quot;🔄 Última actualización: &quot; + new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm:ss&quot;).format(new Date()));</span>
+<span class="nc" id="L151">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
